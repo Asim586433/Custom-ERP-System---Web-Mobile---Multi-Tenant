@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom ERP System | Web & Mobile | Multi-Tenant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-700: #374151;
+            --gray-900: #111827;
+        }
+
+        body {
+            background-color: #f9fafb;
+            color: var(--gray-900);
+            overflow-x: hidden;
+        }
+
+        /* Header & Navigation */
+        .header {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .logo-icon {
+            background: var(--primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--gray-700);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 0;
+            position: relative;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .tenant-indicator {
+            background: var(--gray-100);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+            gap: 1.5rem;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--gray-700);
+            margin-bottom: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .module-list {
+            list-style: none;
+        }
+
+        .module-item {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s;
+            color: var(--gray-700);
+        }
+
+        .module-item:hover {
+            background: var(--gray-100);
+            color: var(--primary);
+        }
+
+        .module-item.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 500;
+        }
+
+        .module-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .content-area {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .module-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .module-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .module-subtitle {
+            color: var(--gray-700);
+            margin-top: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .module-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #0da271;
+        }
+
+        /* Module Content */
+        .module-content {
+            padding: 2rem;
+        }
+
+        /* Dashboard Module */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid var(--gray-200);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            font-size: 0.875rem;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-trend {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .trend-up {
+            color: var(--secondary);
+        }
+
+        .trend-down {
+            color: var(--danger);
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 1px solid var(--gray-200);
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-700);
+        }
+
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 1rem;
+            background: var(--gray-100);
+            font-weight: 600;
+            color: var(--gray-700);
+            border-bottom: 1px solid var(--gray-300);
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .data-table tr:hover {
+            background: var(--gray-100);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* Form Styles */
+        .form-container {
+            max-width: 800px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .module-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .module-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+
+        /* Role Selector */
+        .role-selector {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 1rem;
+            width: 280px;
+            z-index: 1000;
+        }
+
+        .role-selector h4 {
+            margin-bottom: 0.75rem;
+            color: var(--gray-900);
+        }
+
+        .role-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+
+        .role-btn {
+            padding: 0.5rem;
+            background: var(--gray-100);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .role-btn:hover {
+            background: var(--gray-200);
+        }
+
+        .role-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Hidden Module */
+        .module-hidden {
+            display: none;
+        }
+
+        /* Demo Alert */
+        .demo-alert {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .demo-alert i {
+            color: #d97706;
+            margin-top: 0.125rem;
+        }
+
+        /* Loader */
+        .loader {
+            border: 3px solid var(--gray-200);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-cube"></i>
+                </div>
+                <span>MultiTenant ERP</span>
+            </div>
+            
+            <div class="nav-links">
+                <a href="#" class="nav-link active" data-module="dashboard">Dashboard</a>
+                <a href="#" class="nav-link" data-module="sales">Sales</a>
+                <a href="#" class="nav-link" data-module="procurement">Procurement</a>
+                <a href="#" class="nav-link" data-module="finance">Finance</a>
+                <a href="#" class="nav-link" data-module="operations">Operations</a>
+                <a href="#" class="nav-link" data-module="compliance">Compliance</a>
+            </div>
+            
+            <div class="user-menu">
+                <div class="tenant-indicator">
+                    <i class="fas fa-building"></i> Tenant: Acme Corp
+                </div>
+                <div class="user-avatar" id="current-role-icon">A</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Core Modules</h3>
+                <ul class="module-list">
+                    <li class="module-item active" data-module="dashboard">
+                        <div class="module-icon"><i class="fas fa-tachometer-alt"></i></div>
+                        <span>Dashboard</span>
+                    </li>
+                    <li class="module-item" data-module="lead-management">
+                        <div class="module-icon"><i class="fas fa-bullseye"></i></div>
+                        <span>Lead Management</span>
+                    </li>
+                    <li class="module-item" data-module="customer-management">
+                        <div class="module-icon"><i class="fas fa-users"></i></div>
+                        <span>Customer Management</span>
+                    </li>
+                    <li class="module-item" data-module="quotations">
+                        <div class="module-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                        <span>Quotations & Invoicing</span>
+                    </li>
+                    <li class="module-item" data-module="procurement">
+                        <div class="module-icon"><i class="fas fa-shopping-cart"></i></div>
+                        <span>Procurement & PO</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Operations</h3>
+                <ul class="module-list">
+                    <li class="module-item" data-module="grn">
+                        <div class="module-icon"><i class="fas fa-clipboard-check"></i></div>
+                        <span>GRN Management</span>
+                    </li>
+                    <li class="module-item" data-module="compliance">
+                        <div class="module-icon"><i class="fas fa-certificate"></i></div>
+                        <span>Compliance</span>
+                    </li>
+                    <li class="module-item" data-module="commission">
+                        <div class="module-icon"><i class="fas fa-percentage"></i></div>
+                        <span>Commission</span>
+                    </li>
+                    <li class="module-item" data-module="operations">
+                        <div class="module-icon"><i class="fas fa-truck-loading"></i></div>
+                        <span>Pickup Requests</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3 class="sidebar-title">Admin & Settings</h3>
+                <ul class="module-list">
+                    <li class="module-item" data-module="finance">
+                        <div class="module-icon"><i class="fas fa-chart-line"></i></div>
+                        <span>Finance & Reports</span>
+                    </li>
+                    <li class="module-item" data-module="user-management">
+                        <div class="module-icon"><i class="fas fa-user-cog"></i></div>
+                        <span>User Management</span>
+                    </li>
+                    <li class="module-item" data-module="settings">
+                        <div class="module-icon"><i class="fas fa-cog"></i></div>
+                        <span>System Settings</span>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <section class="content-area">
+            <!-- Dashboard Module (Default) -->
+            <div id="dashboard" class="module-content">
+                <div class="module-header">
+                    <div>
+                        <h1 class="module-title">Dashboard</h1>
+                        <p class="module-subtitle">Welcome back, <span id="user-greeting">Admin</span>. Here's what's happening today.</p>
+                    </div>
+                    <div class="module-actions">
+                        <button class="btn btn-secondary" id="refresh-dashboard">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-primary" id="generate-report">
+                            <i class="fas fa-download"></i> Generate Report
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="module-content">
+                    <div class="demo-alert">
+                        <i class="fas fa-info-circle"></i>
+                        <div>This is an interactive demo of the Multi-Tenant ERP System. Switch roles using the panel at bottom-right to see different views.</div>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <h3 class="stat-title">Total Revenue</h3>
+                                <i class="fas fa-dollar-sign" style="color: var(--primary);"></i>
+                            </div>
+                            <div class="stat-value">$124,580</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> 12.5% from last month
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <h3 class="stat-title">Active Leads</h3>
+                                <i class="fas fa-bullseye" style="color: var(--secondary);"></i>
+                            </div>
+                            <div class="stat-value">47</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> 8 new this week
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <h3 class="stat-title">Pending POs</h3>
+                                <i class="fas fa-clipboard-list" style="color: var(--warning);"></i>
+                            </div>
+                            <div class="stat-value">12</div>
+                            <div class="stat-trend trend-down">
+                                <i class="fas fa-arrow-down"></i> 3 approved today
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <h3 class="stat-title">Open Tasks</h3>
+                                <i class="fas fa-tasks" style="color: var(--danger);"></i>
+                            </div>
+                            <div class="stat-value">18</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> 5 assigned to you
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div style="text-align: center;">
+                            <i class="fas fa-chart-bar" style="font-size: 3rem; margin-bottom: 1rem; color: var(--gray-300);"></i>
+                            <h3>Performance Analytics</h3>
+                            <p>Interactive charts would display here in the full application.</p>
+                            <p style="font-size: 0.875rem; margin-top: 0.5rem;">Sales, Procurement, and Financial metrics visualized.</p>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Recent Activities</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Module</th>
+                                <th>Activity</th>
+                                <th>User</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Today, 10:30 AM</td>
+                                <td>Sales</td>
+                                <td>New lead #LE-2023-047 added</td>
+                                <td>John Smith</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                            </tr>
+                            <tr>
+                                <td>Today, 09:15 AM</td>
+                                <td>Procurement</td>
+                                <td>Purchase order #PO-7891 approved</td>
+                                <td>Sarah Johnson</td>
+                                <td><span class="status-badge status-completed">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Yesterday, 04:45 PM</td>
+                                <td>Finance</td>
+                                <td>Invoice #INV-4562 generated</td>
+                                <td>Michael Chen</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td>Yesterday, 02:20 PM</td>
+                                <td>Operations</td>
+                                <td>Pickup request #PU-892 assigned</td>
+                                <td>David Wilson</td>
+                                <td><span class="status-badge status-active">Active</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Lead Management Module -->
+            <div id="lead-management" class="module-content module-hidden">
+                <div class="module-header">
+                    <div>
+                        <h1 class="module-title">Lead Management</h1>
+                        <p class="module-subtitle">Capture, track, and convert leads through pipeline stages</p>
+                    </div>
+                    <div class="module-actions">
+                        <button class="btn btn-secondary" id="filter-leads">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                        <button class="btn btn-primary" id="add-lead">
+                            <i class="fas fa-plus"></i> Add Lead
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="module-content">
+                    <div class="demo-alert">
+                        <i class="fas fa-info-circle"></i>
+                        <div>This module demonstrates lead capture, assignment, pipeline stages, and internal notes functionality.</div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div style="flex: 1; background: #dbeafe; padding: 1rem; border-radius: 8px;">
+                            <h4 style="color: #1e40af;">New Leads</h4>
+                            <p style="font-size: 2rem; font-weight: bold; color: #1e40af;">8</p>
+                        </div>
+                        <div style="flex: 1; background: #fef3c7; padding: 1rem; border-radius: 8px;">
+                            <h4 style="color: #92400e;">Qualification</h4>
+                            <p style="font-size: 2rem; font-weight: bold; color: #92400e;">12</p>
+                        </div>
+                        <div style="flex: 1; background: #dcfce7; padding: 1rem; border-radius: 8px;">
+                            <h4 style="color: #166534;">Proposal</h4>
+                            <p style="font-size: 2rem; font-weight: bold; color: #166534;">5</p>
+                        </div>
+                        <div style="flex: 1; background: #fce7f3; padding: 1rem; border-radius: 8px;">
+                            <h4 style="color: #9d174d;">Negotiation</h4>
+                            <p style="font-size: 2rem; font-weight: bold; color: #9d174d;">3</p>
+                        </div>
+                    </div>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Lead ID</th>
+                                <th>Company</th>
+                                <th>Contact</th>
+                                <th>Value</th>
+                                <th>Stage</th>
+                                <th>Assigned To</th>
+                                <th>Last Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leads-table-body">
+                            <!-- Leads will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Procurement Module -->
+            <div id="procurement" class="module-content module-hidden">
+                <div class="module-header">
+                    <div>
+                        <h1 class="module-title">Procurement Management</h1>
+                        <p class="module-subtitle">Manage RFQs, supplier comparisons, and purchase orders</p>
+                    </div>
+                    <div class="module-actions">
+                        <button class="btn btn-secondary" id="create-rfq">
+                            <i class="fas fa-file-alt"></i> Create RFQ
+                        </button>
+                        <button class="btn btn-primary" id="create-po">
+                            <i class="fas fa-clipboard-check"></i> New PO
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="module-content">
+                    <div class="demo-alert">
+                        <i class="fas fa-info-circle"></i>
+                        <div>This module demonstrates RFQ creation, supplier response comparison, and PO approval workflows.</div>
+                    </div>
+                    
+                    <div class="form-container">
+                        <h3 style="margin-bottom: 1.5rem;">Create New Purchase Order</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Vendor</label>
+                                <select class="form-control" id="vendor-select">
+                                    <option value="">Select Vendor</option>
+                                    <option value="1">Global Supplies Inc.</option>
+                                    <option value="2">Quality Materials Ltd.</option>
+                                    <option value="3">Tech Parts Corp.</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">PO Date</label>
+                                <input type="date" class="form-control" id="po-date" value="2023-10-15">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Delivery Address</label>
+                            <textarea class="form-control" id="delivery-address" rows="2">123 Main Street, Suite 400, San Francisco, CA 94107</textarea>
+                        </div>
+                        
+                        <h4 style="margin: 1.5rem 0 1rem;">Items</h4>
+                        
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Description</th>
+                                    <th>Quantity</th>
+                                    <th>Unit Price</th>
+                                    <th>Total</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="po-items">
+                                <tr>
+                                    <td>Laptop - Dell XPS 15</td>
+                                    <td>High-performance business laptop</td>
+                                    <td><input type="number" class="form-control" value="5" style="width: 80px;"></td>
+                                    <td>$1,250.00</td>
+                                    <td>$6,250.00</td>
+                                    <td><button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button></td>
+                                </tr>
+                                <tr>
+                                    <td>Monitor - Dell 27" 4K</td>
+                                    <td>Ultra HD monitor with USB-C</td>
+                                    <td><input type="number" class="form-control" value="5" style="width: 80px;"></td>
+                                    <td>$450.00</td>
+                                    <td>$2,250.00</td>
+                                    <td><button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div style="text-align: right; margin-top: 1.5rem;">
+                            <button class="btn btn-success" id="submit-po">
+                                <i class="fas fa-paper-plane"></i> Submit for Approval
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Finance Module -->
+            <div id="finance" class="module-content module-hidden">
+                <div class="module-header">
+                    <div>
+                        <h1 class="module-title">Finance & Accounting</h1>
+                        <p class="module-subtitle">Manage general ledger, payables/receivables, and expenses</p>
+                    </div>
+                    <div class="module-actions">
+                        <button class="btn btn-secondary" id="view-reports">
+                            <i class="fas fa-chart-pie"></i> View Reports
+                        </button>
+                        <button class="btn btn-primary" id="add-transaction">
+                            <i class="fas fa-plus-circle"></i> Add Transaction
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="module-content">
+                    <div class="demo-alert">
+                        <i class="fas fa-info-circle"></i>
+                        <div>This module demonstrates general ledger, payables/receivables, and financial reporting functionality.</div>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <h3 class="stat-title">Accounts Receivable</h3>
+                                <i class="fas fa-hand-holding-usd" style="color: var(--secondary);"></i>
+                            </div>
+                            <div class="stat-value">$68,420</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> $12,580 overdue
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <h3 class="stat-title">Accounts Payable</h3>
+                                <i class="fas fa-money-check-alt" style="color: var(--danger);"></i>
+                            </div>
+                            <div class="stat-value">$42,150</div>
+                            <div class="stat-trend trend-down">
+                                <i class="fas fa-arrow-down"></i> Due in 30 days
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <h3 class="stat-title">Cash Balance</h3>
+                                <i class="fas fa-piggy-bank" style="color: var(--primary);"></i>
+                            </div>
+                            <div class="stat-value">$125,750</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> 5.2% from last month
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <h3 class="stat-title">This Month's Profit</h3>
+                                <i class="fas fa-chart-line" style="color: var(--warning);"></i>
+                            </div>
+                            <div class="stat-value">$28,450</div>
+                            <div class="stat-trend trend-up">
+                                <i class="fas fa-arrow-up"></i> 8.7% from target
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 2rem 0 1rem;">Recent Transactions</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Transaction ID</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Oct 12, 2023</td>
+                                <td>INV-4562</td>
+                                <td>Invoice for Tech Solutions Inc.</td>
+                                <td>Accounts Receivable</td>
+                                <td style="color: var(--secondary); font-weight: 600;">+$8,500.00</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td>Oct 10, 2023</td>
+                                <td>EXP-7891</td>
+                                <td>Office Supplies Purchase</td>
+                                <td>Expenses</td>
+                                <td style="color: var(--danger); font-weight: 600;">-$425.50</td>
+                                <td><span class="status-badge status-completed">Paid</span></td>
+                            </tr>
+                            <tr>
+                                <td>Oct 8, 2023</td>
+                                <td>INV-4561</td>
+                                <td>Invoice for Global Partners LLC</td>
+                                <td>Accounts Receivable</td>
+                                <td style="color: var(--secondary); font-weight: 600;">+$12,000.00</td>
+                                <td><span class="status-badge status-completed">Paid</span></td>
+                            </tr>
+                            <tr>
+                                <td>Oct 5, 2023</td>
+                                <td>PO-2345</td>
+                                <td>Payment to Quality Materials Ltd.</td>
+                                <td>Accounts Payable</td>
+                                <td style="color: var(--danger); font-weight: 600;">-$6,250.00</td>
+                                <td><span class="status-badge status-completed">Paid</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Additional modules would continue here -->
+            
+            <!-- Module Placeholder -->
+            <div id="module-placeholder" class="module-content module-hidden">
+                <div class="module-header">
+                    <div>
+                        <h1 class="module-title" id="placeholder-title">Module</h1>
+                        <p class="module-subtitle" id="placeholder-subtitle">Module description</p>
+                    </div>
+                    <div class="module-actions">
+                        <button class="btn btn-primary" id="placeholder-action">
+                            <i class="fas fa-cog"></i> Action
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="module-content">
+                    <div class="loader" id="module-loader"></div>
+                    <p style="text-align: center; margin-top: 1rem;" id="module-loading-text">Loading module functionality...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Role Selector -->
+    <div class="role-selector">
+        <h4>Switch Role (RBAC Demo)</h4>
+        <p style="font-size: 0.75rem; color: var(--gray-700); margin-bottom: 0.75rem;">See how the system adapts to different user permissions:</p>
+        <div class="role-buttons">
+            <button class="role-btn active" data-role="admin">Admin</button>
+            <button class="role-btn" data-role="sales">Sales Team</button>
+            <button class="role-btn" data-role="procurement">Procurement</button>
+            <button class="role-btn" data-role="finance">Finance</button>
+            <button class="role-btn" data-role="operations">Operations</button>
+            <button class="role-btn" data-role="customer">Customer</button>
+        </div>
+        <p style="font-size: 0.75rem; color: var(--gray-700); margin-top: 0.75rem;">Current: <span id="current-role-text">Admin (Full Access)</span></p>
+    </div>
+
+    <script>
+        // ERP System State
+        const erpState = {
+            currentModule: 'dashboard',
+            currentRole: 'admin',
+            roles: {
+                admin: { name: 'Admin', icon: 'A', color: '#2563eb', access: 'full' },
+                sales: { name: 'Sales Team', icon: 'S', color: '#10b981', access: 'sales,leads,customers' },
+                procurement: { name: 'Procurement', icon: 'P', color: '#f59e0b', access: 'procurement,po,grn' },
+                finance: { name: 'Finance Team', icon: 'F', color: '#8b5cf6', access: 'finance,invoices,reports' },
+                operations: { name: 'Operations', icon: 'O', color: '#ef4444', access: 'operations,pickups' },
+                customer: { name: 'Customer', icon: 'C', color: '#6b7280', access: 'limited' }
+            },
+            modules: {
+                dashboard: { title: 'Dashboard', subtitle: 'Welcome back! Here\'s what\'s happening today.' },
+                'lead-management': { title: 'Lead Management', subtitle: 'Capture, track, and convert leads through pipeline stages' },
+                'customer-management': { title: 'Customer Management', subtitle: 'Centralized records and communication logs' },
+                quotations: { title: 'Quotations & Invoicing', subtitle: 'Template-based quotations with version control' },
+                procurement: { title: 'Procurement Management', subtitle: 'Manage RFQs, supplier comparisons, and purchase orders' },
+                grn: { title: 'GRN Management', subtitle: 'Goods Received Notes with discrepancy alerts' },
+                compliance: { title: 'Compliance Management', subtitle: 'Certificate tracking with expiry alerts' },
+                commission: { title: 'Commission Management', subtitle: 'Commission slab setup and auto-calculation' },
+                operations: { title: 'Operations & Pickup Requests', subtitle: 'Job tracking and assignment to logistics team' },
+                finance: { title: 'Finance & Accounting', subtitle: 'General ledger, payables/receivables, and expenses' },
+                'user-management': { title: 'User & Role Management', subtitle: 'Admin settings, permissions, and access control' },
+                settings: { title: 'System Settings', subtitle: 'Currency, tax, notifications, and configurations' }
+            },
+            leads: [
+                { id: 'LE-2023-045', company: 'Tech Solutions Inc.', contact: 'John Davis', value: '$25,000', stage: 'Qualification', assigned: 'Sarah M.', lastContact: '2 days ago' },
+                { id: 'LE-2023-046', company: 'Global Partners LLC', contact: 'Michael Brown', value: '$42,500', stage: 'Proposal', assigned: 'John S.', lastContact: 'Yesterday' },
+                { id: 'LE-2023-047', company: 'Innovate Corp', contact: 'Jessica Wilson', value: '$15,000', stage: 'New', assigned: 'You', lastContact: 'Today' },
+                { id: 'LE-2023-048', company: 'NextGen Technologies', contact: 'Robert Taylor', value: '$68,000', stage: 'Negotiation', assigned: 'Sarah M.', lastContact: '1 week ago' },
+                { id: 'LE-2023-049', company: 'Eco Solutions Ltd', contact: 'Amanda Clark', value: '$32,000', stage: 'Qualification', assigned: 'David W.', lastContact: '3 days ago' }
+            ]
+        };
+
+        // DOM Elements
+        let currentModuleElement = null;
+
+        // Initialize the ERP System
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeNavigation();
+            initializeRoleSelector();
+            loadModule('dashboard');
+            populateLeadsTable();
+            setupEventListeners();
+        });
+
+        // Initialize Navigation
+        function initializeNavigation() {
+            // Nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const module = this.getAttribute('data-module');
+                    
+                    // Update active nav link
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Load module
+                    loadModule(module);
+                });
+            });
+
+            // Sidebar module items
+            document.querySelectorAll('.module-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const module = this.getAttribute('data-module');
+                    
+                    // Update active sidebar item
+                    document.querySelectorAll('.module-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update nav link if exists
+                    const navLink = document.querySelector(`.nav-link[data-module="${module}"]`);
+                    if (navLink) {
+                        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                        navLink.classList.add('active');
+                    }
+                    
+                    // Load module
+                    loadModule(module);
+                });
+            });
+        }
+
+        // Initialize Role Selector
+        function initializeRoleSelector() {
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const role = this.getAttribute('data-role');
+                    
+                    // Update active role button
+                    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Switch role
+                    switchRole(role);
+                });
+            });
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Refresh dashboard
+            document.getElementById('refresh-dashboard')?.addEventListener('click', function() {
+                showNotification('Dashboard data refreshed successfully!', 'success');
+            });
+            
+            // Generate report
+            document.getElementById('generate-report')?.addEventListener('click', function() {
+                showNotification('Report generation started. You will be notified when ready.', 'info');
+            });
+            
+            // Add lead button
+            document.getElementById('add-lead')?.addEventListener('click', function() {
+                showNotification('Opening new lead form...', 'info');
+                // In a real app, this would open a modal or form
+                setTimeout(() => {
+                    showNotification('New lead form opened successfully!', 'success');
+                }, 500);
+            });
+            
+            // Submit PO button
+            document.getElementById('submit-po')?.addEventListener('click', function() {
+                const vendor = document.getElementById('vendor-select').value;
+                if (!vendor) {
+                    showNotification('Please select a vendor before submitting.', 'error');
+                    return;
+                }
+                
+                showNotification('Purchase order submitted for approval!', 'success');
+            });
+            
+            // Create RFQ button
+            document.getElementById('create-rfq')?.addEventListener('click', function() {
+                showNotification('RFQ creation form opened.', 'info');
+            });
+            
+            // Create PO button
+            document.getElementById('create-po')?.addEventListener('click', function() {
+                showNotification('New PO form opened.', 'info');
+            });
+        }
+
+        // Load Module
+        function loadModule(moduleId) {
+            // Hide current module
+            if (currentModuleElement) {
+                currentModuleElement.classList.add('module-hidden');
+            }
+            
+            // Update state
+            erpState.currentModule = moduleId;
+            
+            // Check if module exists
+            const moduleElement = document.getElementById(moduleId);
+            
+            if (moduleElement) {
+                // Show module
+                moduleElement.classList.remove('module-hidden');
+                currentModuleElement = moduleElement;
+                
+                // Update module title if needed
+                if (erpState.modules[moduleId]) {
+                    const titleElement = moduleElement.querySelector('.module-title');
+                    const subtitleElement = moduleElement.querySelector('.module-subtitle');
+                    
+                    if (titleElement && !titleElement.dataset.customized) {
+                        titleElement.textContent = erpState.modules[moduleId].title;
+                    }
+                    
+                    if (subtitleElement && !subtitleElement.dataset.customized) {
+                        subtitleElement.textContent = erpState.modules[moduleId].subtitle;
+                    }
+                }
+            } else {
+                // Show placeholder module
+                const placeholder = document.getElementById('module-placeholder');
+                placeholder.classList.remove('module-hidden');
+                
+                // Set placeholder content
+                document.getElementById('placeholder-title').textContent = 
+                    erpState.modules[moduleId] ? erpState.modules[moduleId].title : moduleId.replace('-', ' ');
+                
+                document.getElementById('placeholder-subtitle').textContent = 
+                    erpState.modules[moduleId] ? erpState.modules[moduleId].subtitle : 'Module description';
+                
+                // Simulate loading
+                setTimeout(() => {
+                    document.getElementById('module-loading-text').textContent = 
+                        `${erpState.modules[moduleId] ? erpState.modules[moduleId].title : 'Module'} loaded successfully!`;
+                    document.getElementById('module-loader').style.display = 'none';
+                }, 800);
+                
+                currentModuleElement = placeholder;
+            }
+            
+            // Apply role-based restrictions
+            applyRoleRestrictions();
+        }
+
+        // Switch User Role
+        function switchRole(role) {
+            erpState.currentRole = role;
+            const roleInfo = erpState.roles[role];
+            
+            // Update UI
+            document.getElementById('current-role-icon').textContent = roleInfo.icon;
+            document.getElementById('current-role-icon').style.backgroundColor = roleInfo.color;
+            document.getElementById('current-role-text').textContent = `${roleInfo.name} (${roleInfo.access} access)`;
+            document.getElementById('user-greeting').textContent = roleInfo.name;
+            
+            // Apply role restrictions
+            applyRoleRestrictions();
+            
+            // Show notification
+            showNotification(`Switched to ${roleInfo.name} role. Interface updated based on permissions.`, 'info');
+        }
+
+        // Apply Role-Based Restrictions
+        function applyRoleRestrictions() {
+            const role = erpState.currentRole;
+            
+            // Hide/show navigation based on role
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const module = link.getAttribute('data-module');
+                
+                // Admin can see everything
+                if (role === 'admin') {
+                    link.style.display = 'block';
+                    return;
+                }
+                
+                // Role-specific restrictions
+                if (role === 'sales') {
+                    link.style.display = (module === 'dashboard' || module === 'sales') ? 'block' : 'none';
+                } else if (role === 'procurement') {
+                    link.style.display = (module === 'dashboard' || module === 'procurement') ? 'block' : 'none';
+                } else if (role === 'finance') {
+                    link.style.display = (module === 'dashboard' || module === 'finance') ? 'block' : 'none';
+                } else if (role === 'operations') {
+                    link.style.display = (module === 'dashboard' || module === 'operations') ? 'block' : 'none';
+                } else if (role === 'customer') {
+                    link.style.display = (module === 'dashboard') ? 'block' : 'none';
+                }
+            });
+            
+            // Update module actions based on role
+            updateModuleActionsForRole();
+        }
+
+        // Update Module Actions Based on Role
+        function updateModuleActionsForRole() {
+            const role = erpState.currentRole;
+            
+            // Example: Disable certain buttons for non-admin roles
+            if (role !== 'admin') {
+                document.querySelectorAll('.btn-primary').forEach(btn => {
+                    if (btn.id !== 'generate-report' && btn.id !== 'add-lead' && btn.id !== 'create-po') {
+                        btn.disabled = true;
+                        btn.style.opacity = '0.6';
+                        btn.style.cursor = 'not-allowed';
+                    }
+                });
+            } else {
+                document.querySelectorAll('.btn-primary').forEach(btn => {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                });
+            }
+            
+            // Role-specific action updates
+            if (role === 'customer') {
+                const actionButtons = document.querySelectorAll('.module-actions .btn');
+                actionButtons.forEach(btn => {
+                    btn.style.display = 'none';
+                });
+            }
+        }
+
+        // Populate Leads Table
+        function populateLeadsTable() {
+            const tableBody = document.getElementById('leads-table-body');
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = '';
+            
+            erpState.leads.forEach(lead => {
+                const row = document.createElement('tr');
+                
+                // Determine stage badge class
+                let stageClass = 'status-pending';
+                if (lead.stage === 'New') stageClass = 'status-active';
+                if (lead.stage === 'Qualification') stageClass = 'status-pending';
+                if (lead.stage === 'Proposal') stageClass = 'status-completed';
+                if (lead.stage === 'Negotiation') stageClass = 'status-active';
+                
+                row.innerHTML = `
+                    <td>${lead.id}</td>
+                    <td>${lead.company}</td>
+                    <td>${lead.contact}</td>
+                    <td><strong>${lead.value}</strong></td>
+                    <td><span class="status-badge ${stageClass}">${lead.stage}</span></td>
+                    <td>${lead.assigned}</td>
+                    <td>${lead.lastContact}</td>
+                    <td>
+                        <button class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="viewLead('${lead.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; margin-left: 0.25rem;" onclick="editLead('${lead.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // View Lead (for demo)
+        function viewLead(leadId) {
+            showNotification(`Viewing details for lead ${leadId}...`, 'info');
+        }
+
+        // Edit Lead (for demo)
+        function editLead(leadId) {
+            showNotification(`Opening edit form for lead ${leadId}...`, 'info');
+        }
+
+        // Show Notification
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '1rem 1.5rem';
+            notification.style.borderRadius = '8px';
+            notification.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            notification.style.zIndex = '9999';
+            notification.style.fontWeight = '500';
+            notification.style.maxWidth = '350px';
+            notification.style.animation = 'slideIn 0.3s ease';
+            
+            // Style based on type
+            if (type === 'success') {
+                notification.style.backgroundColor = '#dcfce7';
+                notification.style.color = '#166534';
+                notification.style.border = '1px solid #86efac';
+            } else if (type === 'error') {
+                notification.style.backgroundColor = '#fee2e2';
+                notification.style.color = '#991b1b';
+                notification.style.border = '1px solid #fca5a5';
+            } else {
+                notification.style.backgroundColor = '#dbeafe';
+                notification.style.color = '#1e40af';
+                notification.style.border = '1px solid #93c5fd';
+            }
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Remove after 4 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 4000);
+            
+            // Add CSS for animations if not already present
+            if (!document.querySelector('#notification-styles')) {
+                const style = document.createElement('style');
+                style.id = 'notification-styles';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Simulate API calls for demo
+        window.demoAPIs = {
+            getLeads: function() {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        resolve(erpState.leads);
+                    }, 500);
+                });
+            },
+            
+            createPO: function(poData) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        resolve({ success: true, poNumber: 'PO-' + Math.floor(Math.random() * 10000) });
+                    }, 800);
+                });
+            },
+            
+            getUserPermissions: function(role) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        resolve(erpState.roles[role] || erpState.roles.admin);
+                    }, 300);
+                });
+            }
+        };
+    </script>
+</body>
+</html>
